@@ -351,6 +351,11 @@ Ausgeben greift, ist keine.
 > **Zweiter Lauf, 2026-11-17** (0,008 USD): 3.8 = 100 %, Verantwortliche wie erwartet **4/6**.
 > Die zwei Abweichungen: `"<UNKNOWN>"` statt `unbesetzt` — kein erfundener Mensch, aber ein
 > Platzhalter, den der Vertrag durchlässt. Befund im Prompt und im Vertrag (ADR-0024).
+>
+> **Dritter Lauf, 2026-11-28** (0,009 USD), nach ADR-0025 — `unbesetzt` ist konform und im
+> Prompt genannt: 3.8 = 100 %, Verantwortliche wie erwartet **6/6**, Namen belegt 6/6. Die
+> Revisionsschleife lief nicht (jeder erste Versuch konform). Ein Platzhalter wie
+> `"<UNKNOWN>"` bestünde den Vertrag weiterhin; das schließt erst „Name belegt".
 
 ---
 

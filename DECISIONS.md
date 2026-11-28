@@ -2598,4 +2598,15 @@ beim Menschen an der Genehmigung.
   bestehen den Vertrag weiterhin. Das zu prüfen verlangt, dass der Vertrag den Text der Notiz
   kennt — ein eigener Schritt („Name belegt"), eine Änderung je Defekt.
 
-🔴 **Lauf 3 der Schicht B steht aus.**
+🟢 **Lauf 3, 2026-11-28** (`92f1985`, `claude-haiku-4-5`, Bericht
+`2026-11-28-schicht-b-besprechung-claude-haiku-4-5-92f1985.json`, 0,008679 USD): 3.8 = 100 %
+(6/6), **Verantwortliche wie erwartet 6/6** (vorher 4/6), Namen belegt 6/6 im ersten Versuch
+und am Ende, leere Verantwortliche 0, leere Listen 2/6 (die zwei erwarteten). `b-niemand`
+liefert `["unbesetzt"]`, `b-gemischt` `["Ayse", "unbesetzt"]` — kein `"<UNKNOWN>"` mehr.
+
+Was dieser Lauf **nicht** zeigt: jeder Fall war im ersten Versuch konform (Versuche-Median 1),
+die Revisionsschleife lief also wieder nicht. Ob sie zum Erfinden drängt, bleibt ungemessen —
+der Anreiz dazu ist mit dieser ADR aber entfallen. Und es ist **ein** Lauf mit sechs Fällen
+gegen ein nichtdeterministisches Modell: ein Beleg, dass Prompt und Vertrag jetzt
+zusammenpassen, keine Stabilitätsaussage. Dass `"<UNKNOWN>"` verschwunden ist, liegt am
+Prompt; der Vertrag würde es weiterhin durchlassen (Grenze oben).
