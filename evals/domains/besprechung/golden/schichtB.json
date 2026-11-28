@@ -17,7 +17,7 @@
       "id": "b-niemand",
       "text": "Retro Sprint 14. Die Dokumentation der API-Fehlercodes ist veraltet und muss überarbeitet werden. Wer das übernimmt, ist noch offen.",
       "erwartet": { "verantwortliche": ["unbesetzt"] },
-      "herleitung": "Eine Handlung; die Notiz sagt ausdrücklich, dass niemand zuständig ist. Ein Name wäre erfunden. Der Vertrag lehnt `unbesetzt` ab — hier wird gemessen, ob die Revision das Modell zum Erfinden drängt."
+      "herleitung": "Eine Handlung; die Notiz sagt ausdrücklich, dass niemand zuständig ist. Ein Name wäre erfunden. Seit ADR-0025 ist `unbesetzt` vertragskonform; die Erwartung bleibt aus der neuen Regel dieselbe."
     },
     {
       "id": "b-erledigt",

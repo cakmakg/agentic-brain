@@ -22,6 +22,9 @@
 // Ein Aktionspunkt ohne Verantwortliche. Ein benannter Wert statt des leeren
 // Strings: „niemand ist zuständig" ist eine AUSSAGE der Notiz und darf nicht
 // wie ein vergessenes Feld aussehen.
+// SEIT ADR-0025 IST ER GÜLTIG: der Punkt geht als unbesetztes Ticket zum
+// Menschen, der ihn zuweist. Lehnte der Vertrag ihn ab, drängte die
+// Revisionsschleife das Modell zu einem Namen, den die Notiz nicht nennt.
 export const UNBESETZT = "unbesetzt";
 
 // Kürzer als das ist keine Handlung, sondern ein Stichwort. Die Zahl ist
@@ -60,9 +63,11 @@ export function pruefeVertrag(aktionspunkte) {
     }
     if (
       typeof a?.verantwortlich !== "string" ||
-      a.verantwortlich === UNBESETZT
+      a.verantwortlich.trim() === ""
     ) {
-      maengel.push(`Aktionspunkt ${nummer}: keine verantwortliche Person.`);
+      maengel.push(
+        `Aktionspunkt ${nummer}: keine verantwortliche Person — ein Name aus der Notiz oder "${UNBESETZT}".`,
+      );
     }
   });
 

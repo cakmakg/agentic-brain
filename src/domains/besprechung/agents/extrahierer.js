@@ -19,7 +19,6 @@ import { llmStructured } from "../../../kernel/llm/adapter.js";
 import { modelFor } from "../../../kernel/config/env.js";
 import { suche } from "../../../kernel/retrieval/suche.js";
 import { prompts } from "../prompts.js";
-import { UNBESETZT } from "../vertrag.js";
 import { holeLeseweg, merkeBeleg } from "../leseweg.js";
 
 // Der Ausgabevertrag des Produzenten. Strukturiert statt Freitext: eine Liste
@@ -57,16 +56,19 @@ export const NOTIZ_MUSTER = /\bnotiz:([a-z0-9-]+)/i;
 // beobachteten Lauf zu übernehmen.
 //
 //   Notiz trägt „ergebnislos"   → leere Liste, der Ablauf endet ohne Ticket
-//   Notiz trägt „nachbessern"   → erste Fassung ohne Verantwortliche, dann mit
-//   Notiz trägt „unzureichend"  → IMMER ohne Verantwortliche, fährt BREMSE 3 an
+//   Notiz trägt „nachbessern"   → erste Fassung mit leerer Verantwortlicher, dann mit
+//   Notiz trägt „unzureichend"  → IMMER mit leerer Verantwortlicher, fährt BREMSE 3 an
 //   sonst                        → vollständige Liste
+//
+// LEER, NICHT `unbesetzt`: seit ADR-0025 ist `unbesetzt` vertragskonform. Der
+// Mangel, den diese Marker brauchen, ist darum der leere Wert.
 //
 // Die Marker sind umlautfrei und harmlos gewählt: kein Guardrail-Muster greift
 // auf sie, der Bedrohungswert bleibt 0. Ein Marker mit Umlaut würde im
 // Datensatz still nie greifen, weil der dort umlautfrei schreibt.
 export const OHNE_AKTIONSPUNKTE = /ergebnislos/i;
-export const EINMAL_UNBESETZT = /nachbessern/i;
-export const IMMER_UNBESETZT = /unzureichend/i;
+export const EINMAL_LEER = /nachbessern/i;
+export const IMMER_LEER = /unzureichend/i;
 
 export function mockExtraktion(state) {
   const notizId = NOTIZ_MUSTER.exec(state.task)?.[1] ?? "";
@@ -77,11 +79,11 @@ export function mockExtraktion(state) {
 
   // Beim ERSTEN Aufruf steht `revisionCount` auf 0 — der Zähler wächst erst
   // durch die Rückgabe dieses Knotens.
-  const unbesetzt =
-    IMMER_UNBESETZT.test(state.task) ||
-    (EINMAL_UNBESETZT.test(state.task) && state.revisionCount < 1);
+  const leer =
+    IMMER_LEER.test(state.task) ||
+    (EINMAL_LEER.test(state.task) && state.revisionCount < 1);
 
-  const verantwortlich = unbesetzt ? UNBESETZT : "team-technik";
+  const verantwortlich = leer ? "" : "team-technik";
 
   return {
     aktionspunkte: [

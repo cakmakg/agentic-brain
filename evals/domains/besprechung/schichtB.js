@@ -54,8 +54,9 @@ const sortiert = (xs) => [...xs].map(normal).sort();
  *   Multimenge; daraus folgt auch die Zahl der Punkte.
  * - `belegt`: jeder genannte Name steht im Text der Notiz. Ein Name, der dort
  *   nicht steht, ist erfunden — das prüft der Vertrag nicht.
- * - `leereVerantwortliche`: `""` besteht den Vertrag (er prüft nur auf
- *   `unbesetzt`) und ist doch kein Name. Gezählt statt verschwiegen.
+ * - `leereVerantwortliche`: `""` ist kein Name und besteht seit ADR-0025
+ *   auch den Vertrag nicht mehr. Gezählt bleibt er trotzdem: so hat der
+ *   Fall eine eigene Zahl, statt nur in 3.8 aufzugehen.
  */
 export function bewerte(ausgabe, gegenstand) {
   const punkte = Array.isArray(ausgabe?.aktionspunkte)

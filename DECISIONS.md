@@ -2534,3 +2534,68 @@ daraus ein Ticket mit dem Verantwortlichen `<UNKNOWN>`. Weil jeder Fall im erste
 konform war, lief die Revisionsschleife nie; ob sie zum Erfinden drängt, ist weiter
 **ungemessen**. Offen und der Nutzerin/dem Nutzer vorgelegt: soll ein Punkt ohne
 Verantwortliche als unbesetztes Ticket durchgehen oder vor dem Menschen abgelehnt werden?
+Entschieden am 2026-11-28 in ADR-0025.
+
+---
+
+## ADR-0025 — Ein Aktionspunkt ohne Verantwortliche ist ein unbesetztes Ticket, kein Mangel
+
+**Datum:** 2026-11-28
+**Status:** Angenommen
+
+### Prüfkriterium
+
+```bash
+npm test                         # `unbesetzt` konform; "" und "   " nicht — beides eigens getestet
+npm run evals                    # Schicht A: Zusagemetriken und Vertragstreue unverändert —
+                                 # die Marker treffen jetzt "" statt `unbesetzt`, das Ergebnis bleibt
+npm run evals:b -- besprechung   # Lauf 3: b-niemand und b-gemischt mit `unbesetzt`
+grep -rn "beispiel\|besprechung" src/kernel/    # muss leer bleiben
+```
+
+### Kontext
+
+ADR-0024, zweiter Lauf (`da28128`): bei den zwei Fällen, deren Notiz ausdrücklich niemanden
+nennt, schrieb das Modell `"<UNKNOWN>"`. Der Vertrag lehnte genau die ehrliche Antwort
+`unbesetzt` ab und ließ `"<UNKNOWN>"` und `""` durch. Und der Prompt nannte `unbesetzt` gar
+nicht. Hätte das Modell `unbesetzt` geschrieben, hätte die Revisionsschleife eine Person
+verlangt, die die Notiz nicht nennt — also genau das, was der Prompt verbietet: einen Namen
+zu erfinden.
+
+### Entscheidung
+
+Von der Nutzerin/dem Nutzer am 2026-11-28 gewählt (Option A): **`unbesetzt` ist
+vertragskonform.** Der Punkt geht als unbesetztes Ticket in die Genehmigung, und ein Mensch
+weist ihn zu. Abgelehnt wird der leere Wert (`""`, auch nur Leerzeichen). Der Prompt des
+Extrahierers nennt `unbesetzt`, der des Prüfers ebenso, und der Ablehnungsgrund — der in der
+Revision an das Modell zurückgeht — sagt, was gültig ist: „ein Name aus der Notiz oder
+`unbesetzt`".
+
+### Begründung
+
+Verworfen wurde (B): den Punkt ablehnen, bevor ein Mensch ihn sieht. Das sind zwei stille
+Fehler auf einmal: eine echte offene Handlung verschwindet aus dem Ergebnis, und die Schleife
+verlangt bis zu `MAX_REVISIONS` Mal eine Person, die es in der Notiz nicht gibt. Bei (A)
+bleibt die Lücke sichtbar, und die Entscheidung darüber liegt dort, wo sie ohnehin liegt:
+beim Menschen an der Genehmigung.
+
+### Konsequenzen
+
+- Die Mock-Marker `nachbessern` und `unzureichend` erzeugten ihren Vertragsmangel bisher über
+  `unbesetzt`. Sie erzeugen ihn jetzt über den leeren Wert (`EINMAL_LEER`, `IMMER_LEER`);
+  die Revisionsschleife und BREMSE 3 werden weiter angefahren.
+- **Gemessen am 2026-11-28, Schicht A vor und nach der Änderung** (beide Läufe auf `7e72594`
+  plus Arbeitsbaum, Mock, memory/hash): `beispiel` unverändert in jeder Zeile;
+  `besprechung` Vertragstreue 39/39, alle Zusagemetriken unverändert. Bewegt haben sich nur
+  die zwei Zahlen, die an der Prompt-Länge hängen: Kosten je Lauf Median
+  0,001998 → 0,002127 USD, Kontextwachstum Median ×1,56 → ×1,34 (p90 ×1,61 → ×1,43, Spitze
+  172 → 192 Token) — der längere Systemprompt vergrößert den ersten Aufruf, das Verhältnis
+  sinkt.
+- `npm test` 332 / 325 bestanden / 0 Fehler / 7 übersprungen. Mutationsprobe: die alte
+  Bedingung (`=== UNBESETZT`) zurückgesetzt → sechs Tests rot; zurückgenommen, `sha1sum`
+  gleich.
+- **Bekannte Grenze, bewusst nicht in diesem Schritt:** `"<UNKNOWN>"` und ein erfundener Name
+  bestehen den Vertrag weiterhin. Das zu prüfen verlangt, dass der Vertrag den Text der Notiz
+  kennt — ein eigener Schritt („Name belegt"), eine Änderung je Defekt.
+
+🔴 **Lauf 3 der Schicht B steht aus.**

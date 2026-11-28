@@ -86,10 +86,10 @@ test("bewerte: ein Name, der nicht in der Notiz steht, ist erfunden", () => {
   );
 });
 
-test('bewerte: "" besteht den Vertrag, wird aber gezaehlt', () => {
+test('bewerte: "" faellt durch den Vertrag und wird trotzdem gezaehlt', () => {
   const f = fall(["unbesetzt"], "Noch offen.");
   const ausgabe = punkte("");
-  assert.equal(b.pruefe(ausgabe).konform, true, "die Luecke im Vertrag");
+  assert.equal(b.pruefe(ausgabe).konform, false, "seit ADR-0025 geschlossen");
   assert.equal(bewerte(ausgabe, f).leereVerantwortliche, 1);
   assert.equal(bewerte(ausgabe, f).verantwortlicheRichtig, false);
 });
@@ -103,7 +103,7 @@ test("bewerte: die erwartete leere Liste ist richtig", () => {
 });
 
 test("Die Messschleife behaelt den ersten Versuch neben der letzten Fassung", async () => {
-  const antworten = [punkte("unbesetzt"), punkte("Lena")];
+  const antworten = [punkte(""), punkte("Lena")];
   const { entwuerfe } = await messeEntwuerfe({
     schichtB: {
       maxVersuche: 3,
@@ -117,10 +117,7 @@ test("Die Messschleife behaelt den ersten Versuch neben der letzten Fassung", as
   });
   const [e] = entwuerfe;
   assert.equal(e.versuche, 2);
-  assert.equal(
-    e.textErsterVersuch.aktionspunkte[0].verantwortlich,
-    "unbesetzt",
-  );
+  assert.equal(e.textErsterVersuch.aktionspunkte[0].verantwortlich, "");
   assert.equal(e.text.aktionspunkte[0].verantwortlich, "Lena");
 });
 
@@ -137,14 +134,21 @@ test("pruefe: ein vertragstreuer Punkt ist konform", () => {
   assert.equal(u.konform, true);
 });
 
-test("pruefe: ein Punkt ohne Verantwortliche faellt durch — mit Grund", () => {
+test("pruefe: ein Punkt mit leerer Verantwortlicher faellt durch — mit Grund", () => {
+  const u = b.pruefe({
+    aktionspunkte: [{ text: "Release-Notes bis Freitag", verantwortlich: "" }],
+  });
+  assert.equal(u.konform, false);
+  assert.match(u.gruende, /keine verantwortliche Person/);
+});
+
+test("pruefe: ein ausdruecklich unbesetzter Punkt ist konform (ADR-0025)", () => {
   const u = b.pruefe({
     aktionspunkte: [
       { text: "Release-Notes bis Freitag", verantwortlich: "unbesetzt" },
     ],
   });
-  assert.equal(u.konform, false);
-  assert.match(u.gruende, /keine verantwortliche Person/);
+  assert.equal(u.konform, true);
 });
 
 test("pruefe: eine Antwort ohne Liste ist nicht konform", () => {

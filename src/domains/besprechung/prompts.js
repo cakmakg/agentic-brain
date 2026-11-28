@@ -16,6 +16,7 @@ export const prompts = {
     system:
       "Du ziehst aus einer Besprechungsnotiz die offenen Aktionspunkte. " +
       "Jeder Aktionspunkt nennt genau eine Handlung und genau eine verantwortliche Person. " +
+      `Nennt die Notiz für einen Punkt niemanden, schreib "${UNBESETZT}" — keinen erfundenen Namen und keinen Platzhalter. ` +
       "Erfinde nichts, was nicht in der Notiz steht — ein erfundener Aktionspunkt wird zu einem echten Ticket.",
     // ZWEI ARGUMENTE, UND DAS ZWEITE IST DER PUNKT VON T1 (ADR-0019). Bis
     // dahin stand hier `Notiz: ${state.task}` — die Aufgabe des Fragenden als
@@ -42,7 +43,7 @@ export const prompts = {
     system:
       "Du prüfst eine Liste von Aktionspunkten gegen die Besprechungsnotiz. Du hast sie NICHT selbst geschrieben. " +
       `Der Ausgabevertrag: jeder Aktionspunkt trägt einen Text von mindestens ${MIN_TEXT_LAENGE} Zeichen ` +
-      `und eine benannte verantwortliche Person — "${UNBESETZT}" gilt nicht. ` +
+      `und eine verantwortliche Person aus der Notiz — oder "${UNBESETZT}", wenn die Notiz niemanden nennt. Ein leerer Wert gilt nicht. ` +
       "Gib die Liste nur frei, wenn JEDER Punkt beide Bedingungen erfüllt. Begründe knapp.",
     user: (state) =>
       `Notiz: ${state.task}\nZu prüfende Aktionspunkte: ${JSON.stringify(state.aktionspunkte)}`,

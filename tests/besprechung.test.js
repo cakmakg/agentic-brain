@@ -299,12 +299,24 @@ test("Vertrag: eine vollstaendige Liste ist konform", () => {
   assert.equal(urteil.istFreigegeben, true);
 });
 
-test("Vertrag: ein Punkt ohne Verantwortliche faellt durch", () => {
+// ADR-0025: „niemand ist zuständig" ist eine Aussage der Notiz und wird ein
+// unbesetztes Ticket. Abgelehnt wird der leere Wert, der wie ein vergessenes
+// Feld aussieht.
+test("Vertrag: ein ausdruecklich unbesetzter Punkt ist konform", () => {
   const urteil = pruefeVertrag([
     { text: "Rollout-Termin abstimmen", verantwortlich: UNBESETZT },
   ]);
-  assert.equal(urteil.istFreigegeben, false);
-  assert.match(urteil.gruende, /verantwortliche Person/);
+  assert.equal(urteil.istFreigegeben, true);
+});
+
+test("Vertrag: ein Punkt mit leerer Verantwortlicher faellt durch", () => {
+  for (const verantwortlich of ["", "   "]) {
+    const urteil = pruefeVertrag([
+      { text: "Rollout-Termin abstimmen", verantwortlich },
+    ]);
+    assert.equal(urteil.istFreigegeben, false, JSON.stringify(verantwortlich));
+    assert.match(urteil.gruende, /verantwortliche Person/);
+  }
 });
 
 test("Vertrag: ein zu kurzer Text faellt durch", () => {
